@@ -1,0 +1,759 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8" />
+
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<title>Happy Birthday ❤️</title>
+
+<style>
+
+  :root{
+
+    --bg:#0c0c0c;
+
+    --card:#ffb2e4;
+
+    --accent:#FF6FA3;
+
+    --accent-2:#9B6CFF;
+
+    --muted:#7a7a7a;
+
+    --glass: rgba(255,255,255,0.7);
+
+    --shadow: 0 8px 30px rgba(99,43,95,0.08);
+
+    --radius:18px;
+
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+
+  }
+
+
+video {
+  display: block;
+  margin: 0 auto;         /* Centers the video horizontally */
+  max-width: 100%;        /* Makes sure it fits the card */
+  border-radius: 14px;
+  border: 6px solid var(--glass);
+  box-shadow: 0 18px 30px rgba(60,20,40,0.06);
+}
+
+  html,body{ height:100%; margin:0; background: linear-gradient(135deg,#FFF5FA 0%, #F6F9FF 100%); color:#2b2b2b;}
+
+  .wrap{ max-width:980px; margin:40px auto; padding:28px; display:flex; flex-direction:column; gap:18px; align-items:center; }
+
+  .card{ width:100%; background:var(--card); border-radius:var(--radius); padding:26px; box-shadow:var(--shadow); border:1px solid rgba(130,80,120,0.06); }
+
+  h1{ margin:0 0 6px 0; font-size:28px; letter-spacing:-0.02em;  text-align:center; color:#3a1333;}
+
+  p.lead{ margin:0 0 10px 0;text-align:center; color:var(--muted); }
+
+
+
+  /* Welcome */
+
+  .welcome{ text-align:center; padding:48px 16px;}
+
+  .buttons{ display:flex; gap:18px; justify-content:center; margin-top:18px; position:relative;}
+
+  .btn{ padding:12px 22px; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; border:none; font-weight:600; cursor:pointer; box-shadow: 0 6px 18px rgba(155,108,255,0.18); transform:translateZ(0);}
+
+  .btn.secondary{ background:transparent; border:2px solid rgba(155,108,255,0.14); color:var(--accent-2); font-weight:700;}
+
+  .btn.no{ position:relative; }
+
+
+
+  /* loading */
+
+  .loader{ display:none; gap:14px; align-items:center; padding:32px; text-align:center;}
+
+  .bar{ width:70%; height:18px; background:rgba(0,0,0,0.06); border-radius:999px; margin:0 auto; overflow:hidden; }
+
+  .bar > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:999px; transition:width 900ms cubic-bezier(.2,.9,.2,1); }
+
+
+
+  /* quiz */
+
+  .quiz{ display:none; padding:26px; text-align:center;}
+
+  .options{ display:flex; gap:12px; justify-content:center; margin-top:12px; flex-wrap:wrap;}
+
+  .choice{ background: linear-gradient(180deg,#e2aafe,#fff); padding:10px 14px; border-radius:999px; border:1px solid rgba(0,0,0,0.06); cursor:pointer; font-weight:600; }
+
+  .choice.locked{ opacity:0.7; transform:scale(1); }
+
+  .slider{ width:320px; }
+
+
+
+  /* reasons */
+
+  .reasons{ display:none; padding:26px;}
+
+  .reasons-grid{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center;}
+
+  .reason{ width:220px; background:linear-gradient(180deg, #fff, #FFF7FB); border-radius:16px; padding:14px; text-align:center; box-shadow: 0 6px 18px rgba(240,130,190,0.06); cursor:pointer; border:1px solid rgba(255,110,150,0.06);}
+
+  .reason .emoji{ font-size:28px; margin-bottom:8px; display:block; }
+
+  .reason .text{ font-size:15px; color:#4b2b3a; min-height:42px; }
+
+
+
+  /* carousel */
+
+  .photo{
+  width:280px;
+  max-width:100%;
+  border-radius:14px;
+  border:6px solid var(--glass);
+  box-shadow: 0 18px 30px rgba(60,20,40,0.06);
+}
+
+
+
+  /* final */
+
+  .final{ display:none; padding:26px; text-align:center; }
+
+  .surprise{ margin-top:18px; background:linear-gradient(90deg,#FFD6E6,#FFF1F8); border-radius:12px; padding:18px; display:inline-block; border:1px solid rgba(255,110,150,0.06); }
+
+  .coupon{ margin-top:12px; background: white; padding:14px 18px; border-radius:12px; display:inline-block; box-shadow:0 10px 26px rgba(120,50,80,0.06); font-weight:700;}
+
+
+
+  footer{ margin-top:8px; color:var(--muted); font-size:13px; text-align:center;}
+
+
+
+  /* confetti */
+
+  .confetti { position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:hidden; z-index:9999; }
+
+
+
+  /* small helpers */
+
+  .center-row{ display:flex; justify-content:center; align-items:center; gap:12px; }
+
+  @media (max-width:640px){
+
+    .reason{ width:140px; }
+
+    .bar{ width:90%; }
+
+  }
+
+</style>
+
+</head>
+
+<body>
+
+<div class="confetti" id="confetti"></div>
+
+
+
+<div class="wrap">
+
+  <div class="card welcome" id="stage-welcome">
+
+    <h1>Happy Birthday, REEYU! 🎈</h1>
+
+    <p class="lead">Welcome to your special little adventure — made just for you.</p>
+
+    <div class="buttons">
+
+      <button class="btn" id="btn-yes">Yes, I am!</button>
+
+      <button class="btn secondary btn no" id="btn-no">No, who dis?</button>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card loader" id="stage-loader">
+
+    <h1>Scanning cuteness...</h1>
+
+    <p class="lead">Please stand by while I measure your extreme levels of adorableness.</p>
+
+    <div class="bar"><i id="bar-fill"></i></div>
+
+    <div style="margin-top:12px;"><small id="loader-text">Initializing...</small></div>
+
+  </div>
+
+
+
+  <div class="card quiz" id="stage-quiz">
+
+    <h1>Very Serious Questions</h1>
+
+    <p class="lead">Answer honestly — your prize depends on it.</p>
+
+
+
+    <div>
+
+      <div style="margin-top:10px;">Who is the cutest?</div>
+
+      <div class="options" id="q1">
+
+        <div class="choice" data-answer="you">You ❤️</div>
+
+        <div class="choice" data-answer="still">Still you ❤️</div>
+
+      </div>
+
+    </div>
+
+
+
+    <div style="margin-top:18px;">
+
+      <div>How much do you love me?</div>
+
+      <input class="slider" type="range" id="love-slider" min="0" max="100" value="0"/>
+
+      <div><small id="slider-label">Slide me to show feelings →</small></div>
+
+    </div>
+
+
+
+    <div style="margin-top:18px;">
+
+      <button class="btn" id="btn-unlock" disabled>Unlock my heart 💖</button>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card reasons" id="stage-reasons">
+
+    <h1>Reasons I Love You</h1>
+
+    <p class="lead">Click each little card to reveal a tiny love note 💌</p>
+
+    <div class="reasons-grid" id="reasons-grid">
+
+      <!-- generated -->
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card carousel" id="stage-carousel">
+
+  <h1>Our moments 💖</h1>
+  <p class="lead">A few videos I love — click to navigate.</p>
+
+  <!-- VIDEO -->
+  <video id="carousel-video" class="photo" controls>
+    <source src="bdayvideos.mp4" type="video/mp4">
+    Your browser does not support video playback.
+  </video>
+
+  <!-- removed prev/next buttons -->
+
+</div>
+
+
+
+  <div class="card final" id="stage-final">
+  <h1>To my favorite human</h1>
+  <p class="lead">Click the heart when you're ready for your birthday surprise.</p>
+
+  <div class="surprise">
+    <div style="font-size:22px;">🎂 Happy Birthday, <span id="bf-name">You</span>!</div>
+    <div style="margin-top:12px; max-width:640px;"> 
+      <em id="final-letter">
+        Happy Birthday My Mote. I love you the Most. Thank you for everything .Today is all about you — the one who makes my heart smile, my days brighter, and my life so much sweeter. Every little thing you do, every laugh, every hug, reminds me how lucky I am to have you. I hope this year brings you endless joy, unforgettable adventures, and all the love you deserve… starting with mine. 🥰 I can't thank you enough for always being there for me no matter what. Thank you for loving me no matter what. Thank you for always standing with me. Thank you for EVERYTHING. And yes I can't wait to start a new chapter of life with you, from strangers to friends to dating to getting married. Just like these 2 birthdays I wanna celebrate all your birthday even in our 80's.I loveeee youuuuu the MOSTTTTT💖.
+      </em>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button class="btn" id="btn-surprise">Click for your birthday surprise 💋</button>
+    </div>
+
+    <div id="coupon-box" style="display:none;">
+      <div class="coupon">🎟️ This voucher entitles the holder to: 1 HUG + 1 KISS (redeemable anytime)</div>
+    </div>
+  </div>
+</div>
+
+
+
+
+  <footer>Made with 💖 </footer>
+
+</div>
+
+
+
+<!-- audio for silly kiss -->
+
+<audio id="kiss-sfx">
+
+  <source src="data:audio/mpeg;base64,//uQZAAAAAAAAAAAAAAAAAAAA..." type="audio/mpeg">
+
+  <!-- placeholder short beep; replace with a real small mp3 if desired -->
+
+</audio>
+
+
+
+
+
+<script>
+
+  // ---------- small helpers ----------
+
+  const go = (id) => {
+
+    // hide all stage-* elements, then show selected
+
+    document.querySelectorAll('[id^="stage-"]').forEach(el => el.style.display='none');
+
+    const el = document.getElementById(id);
+
+    if(el) el.style.display='block';
+
+    window.scrollTo({top:0,behavior:'smooth'});
+
+  };
+
+
+
+  // confetti: create small falling rectangles
+
+  function burstConfetti(amount=30){
+
+    const container = document.getElementById('confetti');
+
+    for(let i=0;i<amount;i++){
+
+      const el = document.createElement('div');
+
+      el.style.position='absolute';
+
+      el.style.left = Math.random()*100 + '%';
+
+      el.style.top = '-10px';
+
+      el.style.width = (6+Math.random()*10)+'px';
+
+      el.style.height = (8+Math.random()*12)+'px';
+
+      el.style.opacity = 0.95;
+
+      el.style.borderRadius = '2px';
+
+      const colors = ['#FF6FA3','#FFD166','#9B6CFF','#7AE7C7','#FF9AA2'];
+
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+
+      el.style.transform = 'rotate('+Math.random()*360+'deg)';
+
+      el.style.zIndex = 9999;
+
+      const dur = 2000 + Math.random()*2500;
+
+      container.appendChild(el);
+
+      // animate falling
+
+      el.animate([
+
+        { transform: `translateY(0px) rotate(0deg)`, opacity:1 },
+
+        { transform: `translateY(${window.innerHeight + 200}px) rotate(${300 + Math.random()*360}deg)`, opacity:0.9 }
+
+      ], { duration: dur, easing:'cubic-bezier(.2,.8,.2,1)' });
+
+      setTimeout(()=> el.remove(), dur+50);
+
+    }
+
+  }
+
+
+
+  // ---------- welcome interactions ----------
+
+  const btnYes = document.getElementById('btn-yes');
+
+  const btnNo = document.getElementById('btn-no');
+
+
+
+  // make No button run away on hover
+
+  btnNo.addEventListener('mouseenter', e=>{
+
+    const parent = btnNo.parentElement;
+
+    const rect = parent.getBoundingClientRect();
+
+    const maxX = rect.width - btnNo.offsetWidth - 8;
+
+    const newX = Math.random()*maxX;
+
+    btnNo.style.transform = `translateX(${newX - (btnNo.offsetLeft)}px)`;
+
+  });
+
+
+
+  btnYes.addEventListener('click', async ()=>{
+
+    burstConfetti(28);
+
+    // show loader
+
+    go('stage-loader');
+
+    await startLoader();
+
+  });
+
+
+
+  // ---------- loader ----------
+
+  const bar = document.getElementById('bar-fill');
+
+  const loaderText = document.getElementById('loader-text');
+
+  async function startLoader(){
+
+    loaderText.textContent = 'Measuring cuteness...';
+
+    go('stage-loader');
+
+    await sleep(600);
+
+    // animate steps
+
+    await fillBarTo(35, 500);
+
+    loaderText.textContent = 'Maxing out smiles...';
+
+    await sleep(600);
+
+    await fillBarTo(73, 700);
+
+    loaderText.textContent = 'Adding extra silly...';
+
+    await sleep(700);
+
+    await fillBarTo(100, 900);
+
+    loaderText.textContent = 'Complete! ❤️';
+
+    await sleep(500);
+
+    // move to quiz
+
+    go('stage-quiz');
+
+  }
+
+
+
+  function fillBarTo(pct,ms){
+
+    return new Promise(res=>{
+
+      bar.style.transition = `width ${ms}ms cubic-bezier(.2,.9,.2,1)`;
+
+      bar.style.width = pct + '%';
+
+      setTimeout(res, ms + 70);
+
+    });
+
+  }
+
+  function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+
+
+  // ---------- quiz ----------
+
+  const q1 = document.getElementById('q1');
+
+  let q1answer = null;
+
+  q1.addEventListener('click', e=>{
+
+    if(e.target.classList.contains('choice')){
+
+      [...q1.querySelectorAll('.choice')].forEach(c=> c.classList.remove('selected'));
+
+      e.target.classList.add('selected');
+
+      q1answer = e.target.dataset.answer;
+
+      checkQuizReady();
+
+    }
+
+  });
+
+
+
+  // slider: only accept high values
+
+  const slider = document.getElementById('love-slider');
+
+  const sliderLabel = document.getElementById('slider-label');
+
+  const btnUnlock = document.getElementById('btn-unlock');
+
+
+
+  slider.addEventListener('input', ()=>{
+
+    if(parseInt(slider.value) >= 80){
+
+      sliderLabel.textContent = "You love me a LOT 🥹";
+
+    } else {
+
+      sliderLabel.textContent = "Slide me to show feelings →";
+
+    }
+
+    checkQuizReady();
+
+  });
+
+
+
+  function checkQuizReady(){
+
+    const ready = q1answer && parseInt(slider.value) >= 80;
+
+    btnUnlock.disabled = !ready;
+
+  }
+
+
+
+  btnUnlock.addEventListener('click', ()=>{
+
+    burstConfetti(20);
+
+    go('stage-reasons');
+
+    populateReasons();
+
+  });
+
+
+
+  // ---------- reasons ----------
+
+  const reasonsData = [
+
+    {emoji:'😂', text:'You make me laugh even on the worst days.'},
+
+    {emoji:'🤗', text:'Your hugs are my favorite place.'},
+
+    {emoji:'🧠', text:'You understand my weird brain.'},
+
+    {emoji:'🌟', text:'You make the little things magical.'},
+
+    {emoji:'🍕', text:'You share pizza like a partner in crime.'},
+
+    {emoji:'💤', text:'You are my calm and my cozy.'},
+
+  ];
+
+
+
+  function populateReasons(){
+
+    const grid = document.getElementById('reasons-grid');
+
+    grid.innerHTML = '';
+
+    reasonsData.forEach((r, i)=>{
+
+      const el = document.createElement('div');
+
+      el.className = 'reason';
+
+      el.innerHTML = `<div class="emoji">❓</div><div class="text">Click me!</div>`;
+
+      el.addEventListener('click', ()=>{
+
+        el.querySelector('.emoji').textContent = r.emoji;
+
+        el.querySelector('.text').textContent = r.text;
+
+        // small heart burst
+
+        const heart = document.createElement('div');
+
+        heart.textContent = '💗';
+
+        heart.style.position='absolute';
+
+        heart.style.fontSize='28px';
+
+        heart.style.left = (el.getBoundingClientRect().left + 20 + Math.random()*50) + 'px';
+
+        heart.style.top = (el.getBoundingClientRect().top - 30) + 'px';
+
+        heart.style.transition = 'transform 900ms ease, opacity 900ms';
+
+        heart.style.opacity = '1';
+
+        document.body.appendChild(heart);
+
+        setTimeout(()=> { heart.style.transform='translateY(-80px) scale(1.2)'; heart.style.opacity='0'; }, 30);
+
+        setTimeout(()=> heart.remove(), 1000);
+
+        // if all revealed, auto advance after a short delay
+
+        const revealed = [...grid.querySelectorAll('.text')].filter(t => t.textContent !== 'Click me!');
+
+        if(revealed.length === reasonsData.length){
+
+          setTimeout(()=> go('stage-carousel'), 900);
+
+        }
+
+      });
+
+      grid.appendChild(el);
+
+    });
+
+  }
+
+
+
+  // ---------- carousel ----------
+
+  // ---------- video carousel ----------
+
+const videos = [
+
+  "bdayvideo.mp4"
+
+  // Add more like: "clip2.mp4", "clip3.mp4"
+
+];
+
+
+
+let vidIndex = 0;
+
+const videoEl = document.getElementById("carousel-video");
+
+
+
+// clicking video moves to final stage
+
+videoEl.addEventListener("click", () => {
+
+  burstConfetti(22);
+
+  setTimeout(() => go("stage-final"), 400);
+
+});
+
+
+
+
+
+  // ---------- final surprise ----------
+
+  const btnSurprise = document.getElementById('btn-surprise');
+
+  const couponBox = document.getElementById('coupon-box');
+
+  const kissAudio = document.getElementById('kiss-sfx');
+
+
+
+  btnSurprise.addEventListener('click', ()=>{
+
+    couponBox.style.display='block';
+
+    burstConfetti(36);
+
+    // try to play the audio (data: placeholder won't be audible, but if replaced works)
+
+    try{ kissAudio.currentTime = 0; kissAudio.play(); } catch(e){}
+
+    // small animation
+
+    btnSurprise.disabled = true;
+
+    setTimeout(()=> btnSurprise.disabled = false, 1600);
+
+  });
+
+
+
+  // set initial stage
+
+  go('stage-welcome');
+
+
+
+  // small helper: allow keyboard unlock: pressing heart emoji (space) simulates unlock
+
+  document.addEventListener('keydown', (e)=>{
+
+    if(e.key === ' ' && document.getElementById('stage-quiz').style.display === 'block'){
+
+      slider.value = 100;
+
+      slider.dispatchEvent(new Event('input'));
+
+      q1answer = 'you';
+
+      [...q1.querySelectorAll('.choice')][0].classList.add('selected');
+
+      checkQuizReady();
+
+    }
+
+  });
+
+
+
+
+
+  // small note: allow customizing bf's name easily:
+
+  // document.getElementById('bf-name').textContent = 'Alex';
+
+
+
+</script>
+
+</body>
+
+</html>
